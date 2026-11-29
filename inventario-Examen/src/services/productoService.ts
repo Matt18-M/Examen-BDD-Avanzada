@@ -1,5 +1,5 @@
 import { db } from '../firabase';
-import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc, where, orderBy, query , onSnapshot} from 'firebase/firestore';
+import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc, where, orderBy, query , onSnapshot, limit, startAfter, QueryDocumentSnapshot, type DocumentData} from 'firebase/firestore';
 
 export interface Proveedor {
     nombre: string;
@@ -105,4 +105,39 @@ export const escucharProductos = (
 
         callback(productos);
     });
+};
+
+export const obtenerProductosPaginados = async (
+    cursor?: QueryDocumentSnapshot<DocumentData>
+) => {
+    let consulta = query(
+        collection(db, "productos"),
+        orderBy("nombre", "asc"),
+        limit(5)
+    );
+
+    if (cursor) {
+        consulta = query(
+            collection(db, "productos"),
+            orderBy("nombre", "asc"),
+            startAfter(cursor),
+            limit(5)
+        );
+    }
+
+    const resultado = await getDocs(consulta);
+
+    const productos = resultado.docs.map((documento) => ({
+        id: documento.id,
+        ...documento.data()
+    })) as Producto[];
+
+    const ultimoDocumento = resultado.docs.length > 0
+        ? resultado.docs[resultado.docs.length - 1]
+        : undefined;
+
+    return {
+        productos,
+        ultimoDocumento
+    };
 };

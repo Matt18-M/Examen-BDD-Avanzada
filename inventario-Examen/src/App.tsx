@@ -2,6 +2,8 @@ import { useState } from 'react';
 import ProductoForm from './components/ProductoForm';
 import ProductoList from './components/ProdutoList';
 import type { Producto } from './services/productoService';
+import ProductoPaginado from './components/ProductoPaginado';
+
 import './App.css';
 
 function App() {
@@ -25,6 +27,8 @@ function App() {
                 onEditar={setProductoEditar}
                 actualizarLista={actualizarLista}
             />
+
+            <ProductoPaginado />
         </div>
     );
 }
