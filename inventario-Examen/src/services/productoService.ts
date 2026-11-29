@@ -1,5 +1,5 @@
 import { db } from '../firabase';
-import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc, where, orderBy, query } from 'firebase/firestore';
+import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc, where, orderBy, query , onSnapshot} from 'firebase/firestore';
 
 export interface Proveedor {
     nombre: string;
@@ -92,4 +92,17 @@ export const obtenerProductosTecnologia = async (): Promise<Producto[]> => {
         id: documento.id,
         ...documento.data()
     })) as Producto[];
+};
+
+export const escucharProductos = (
+    callback: (productos: Producto[]) => void
+) => {
+    return onSnapshot(collection(db, "productos"), (snapshot) => {
+        const productos = snapshot.docs.map((documento) => ({
+            id: documento.id,
+            ...documento.data()
+        })) as Producto[];
+
+        callback(productos);
+    });
 };

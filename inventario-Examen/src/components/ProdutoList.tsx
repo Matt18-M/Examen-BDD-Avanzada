@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { obtenerProductos, eliminarProducto, obtenerProductosTecnologia, type Producto } from '../services/productoService';
+import { obtenerProductos, eliminarProducto, obtenerProductosTecnologia, escucharProductos, type Producto } from '../services/productoService';
 
 interface Props {
     onEditar: (producto: Producto) => void;
@@ -30,20 +30,14 @@ export const ProductoList = ({ onEditar, actualizarLista }: Props) => {
 };
 
     useEffect(() => {
-        let activo = true;
+    const cancelarSuscripcion = escucharProductos((datos) => {
+        setProductos(datos);
+    });
 
-        obtenerProductos()
-            .then((datos) => {
-                if (activo) setProductos(datos);
-            })
-            .catch((error) => {
-                console.error("Error al obtener productos:", error);
-            });
-
-        return () => {
-            activo = false;
-        };
-    }, [actualizarLista]);
+    return () => {
+        cancelarSuscripcion();
+    };
+}, [actualizarLista]);
 
     const handleEliminar = async (id: string) => {
         try {
