@@ -1,0 +1,79 @@
+import { db } from '../firabase';
+import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+
+export interface Proveedor {
+    nombre: string;
+    ciudad: string;
+}
+
+export interface Producto {
+    id: string;
+    nombre: string;
+    categoria: string;
+    precio: number;
+    stock: number;
+    proveedor?: Proveedor;
+}
+
+export const crearProducto = async (
+    nombre: string,
+    categoria: string,
+    precio: number,
+    stock: number,
+    proveedor: Proveedor
+) => {
+    try {
+        const docRef = await addDoc(collection(db, "productos"), {
+            nombre,
+            categoria,
+            precio,
+            stock,
+            proveedor
+        });
+
+        console.log("Producto creado:", docRef.id);
+        return docRef.id;
+
+    } catch (error) {
+        console.error("Error al crear producto:", error);
+        throw error;
+    }
+};
+
+export const obtenerProductos = async (): Promise<Producto[]> => {
+
+        const querySnapshot = await getDocs(collection(db, "productos"));
+
+        const productos = querySnapshot.docs.map((documento) => ({
+            id: documento.id,
+            ...documento.data()
+        })) as Producto[];
+
+        return productos;
+};
+
+export const actualizarProducto = async (
+    id: string,
+    nombre: string,
+    categoria: string,
+    precio: number,
+    stock: number,
+    proveedor: Proveedor
+) => {
+    const productoRef = doc(db, "productos", id);
+
+    await updateDoc(productoRef, {
+        nombre,
+        categoria,
+        precio,
+        stock,
+        proveedor
+    });
+};
+
+export const eliminarProducto = async (id: string) => {
+
+    const productoRef = doc(db, "productos", id);
+    await deleteDoc(productoRef);
+
+};
