@@ -81,7 +81,7 @@ export const eliminarProducto = async (id: string) => {
 export const obtenerProductosTecnologia = async (): Promise<Producto[]> => {
     const consulta = query(
         collection(db, "productos"),
-        where("categoria", "==", "Tecnología"),
+        where("categoria", "==", "Tecnologia"),
         where("stock", ">", 0),
         orderBy("stock", "asc")
     );
