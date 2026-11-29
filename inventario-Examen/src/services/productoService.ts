@@ -1,5 +1,5 @@
 import { db } from '../firabase';
-import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, updateDoc, doc, deleteDoc, where, orderBy, query } from 'firebase/firestore';
 
 export interface Proveedor {
     nombre: string;
@@ -76,4 +76,20 @@ export const eliminarProducto = async (id: string) => {
     const productoRef = doc(db, "productos", id);
     await deleteDoc(productoRef);
 
+};
+
+export const obtenerProductosTecnologia = async (): Promise<Producto[]> => {
+    const consulta = query(
+        collection(db, "productos"),
+        where("categoria", "==", "Tecnología"),
+        where("stock", ">", 0),
+        orderBy("stock", "asc")
+    );
+
+    const resultado = await getDocs(consulta);
+
+    return resultado.docs.map((documento) => ({
+        id: documento.id,
+        ...documento.data()
+    })) as Producto[];
 };

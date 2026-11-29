@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { obtenerProductos, eliminarProducto, type Producto } from '../services/productoService';
+import { obtenerProductos, eliminarProducto, obtenerProductosTecnologia, type Producto } from '../services/productoService';
 
 interface Props {
     onEditar: (producto: Producto) => void;
@@ -19,6 +19,15 @@ export const ProductoList = ({ onEditar, actualizarLista }: Props) => {
             console.error("Error al obtener productos:", error);
         }
     };
+
+    const filtrarTecnologia = async () => {
+    try {
+        const datos = await obtenerProductosTecnologia();
+        setProductos(datos);
+    } catch (error) {
+        console.error("Error al consultar Tecnología:", error);
+    }
+};
 
     useEffect(() => {
         let activo = true;
@@ -48,6 +57,16 @@ export const ProductoList = ({ onEditar, actualizarLista }: Props) => {
     return (
         <div className="lista-productos">
             <h2>Lista de Productos</h2>
+
+            <div className="acciones">
+                <button onClick={filtrarTecnologia}>
+                            Tecnología disponible
+                    </button>
+
+                    <button onClick={cargarProductos}>
+                            Mostrar todos
+                    </button>
+            </div>
 
             {productos.length === 0 ? (
                 <p className="vacio">No hay productos registrados.</p>
@@ -80,6 +99,7 @@ export const ProductoList = ({ onEditar, actualizarLista }: Props) => {
                                     Eliminar
                                 </button>
                             </div>
+
                         </div>
                     ))}
                 </div>
